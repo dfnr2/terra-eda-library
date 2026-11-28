@@ -1,7 +1,11 @@
 # Nexar parameter & datasheet harvest
 
-**Deadline:** Nexar access rides on Dave's Altium subscription, which lapses **~Nov 2026**.
-The sweep has to run before then.
+**Status (2026-11-27): lapsed, not run.** Nexar access rode on Dave's Altium Live
+subscription; that login no longer works, and no Nexar OAuth app was ever created, so
+the sweep never ran. Parameters and datasheets now come from manufacturer datasheets read
+by agents, folded into the generators (the method every recent family has used). Revive
+this plan only if a standalone Nexar account (its own free evaluation tier, if still
+offered) or another structured source turns up.
 
 ## Intent
 
@@ -73,6 +77,5 @@ hand. Not built.
 
 ## Open
 
-- [ ] Create the Nexar OAuth app.
-- [ ] Rank the worklist and native gaps into monthly batches before the quota window
-      runs out.
+- [x] ~~Create the Nexar OAuth app.~~ Moot: the Altium login lapsed (2026-11-27).
+- [ ] If revived: check whether Nexar still offers a free standalone evaluation account.

@@ -198,6 +198,14 @@ def clean_function(desc):
                   "", desc, flags=re.I).strip()
 
 
+# Per-base corrections to the defaults derived from the stock symbols.
+# Lifecycle from TI product pages (checked 2026-11-28); everything else is Active.
+LIFECYCLE = {"4033": "NRND"}
+# function_category the description heuristic gets wrong: the 4046 is a PLL, grouped
+# with the CD74HC/HCT4046A/7046A rows of run_350.
+CATEGORY = {"4046": "pll"}
+
+
 def sql(v):
     if v is None:
         return "NULL"
@@ -234,7 +242,7 @@ def main():
         if pins not in FOOTPRINTS:
             continue
         ee = FAMILY_EE
-        cat = categorize(desc_raw, kw)
+        cat = CATEGORY.get(base) or categorize(desc_raw, kw)
         ch, inp, bw, out, pol, schmitt = derive(desc_raw, kw, cat)
         func = clean_function(desc_raw)
         value = f"CD{base}B"
@@ -245,7 +253,7 @@ def main():
             kicad_symbol=f"4xxx:{name}",
             rohs="Yes", allow_substitution="Yes", tracking="No",
             standards_version="1.0", source="cd4000", dump_priority=0, tier=2,
-            lifecycle_status="Active", temp_operating_min=-55, temp_operating_max=125,
+            lifecycle_status=LIFECYCLE.get(base, "Active"), temp_operating_min=-55, temp_operating_max=125,
             logic_family="4000B", base_number=base, gate_function=func,
             function_category=cat, channels=ch, inputs_per_gate=inp, bit_width=bw,
             logic_polarity=pol, output_type=out or ee["default_out"],
