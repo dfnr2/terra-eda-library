@@ -1,12 +1,16 @@
 # jfet: classic through-hole JFETs
 
 **Date:** 2026-12-02
-**Status:** Done. 23 rows; see Results.
+**Status:** Done. 32 rows; see Results.
 **Scope:** a new `jfet` table holding the through-hole JFETs that show up on most
 schematics: the 2N3819 / 2N5457-59 / 2N5484-86 / J201 / J202 / J310 / 2N4416A
 amplifier parts, the J111-J113 and 2N4391-93 switches, and the 2N5460-62 and
 J175-J177 P-channel parts. TO-92 only, except the metal cans 2N4391-93 (TO-18) and
 2N4416A (TO-72), which only come that way.
+
+A follow-up added the Linear Systems LSK170A-D low-noise audio parts, and five
+obsolete parts that existing designs still use: MPF102, BF245A, BF245B, BF245C and
+2N3820. The obsolete parts are stored with `lifecycle_status` 'Obsolete'.
 
 ## Schema
 
@@ -67,8 +71,9 @@ The order of preference was:
 2. A maker whose site lists the part as current.
 3. InterFET before Central.
 
-onsemi turned out to have nothing usable (see Not added). Linear Systems was
-unreachable (see Fetching). CERN data was not used for anything.
+onsemi turned out to have nothing current (see Not added). It supplies only the
+obsolete MPF102 and BF245x rows. Linear Systems' site was unreachable (see Fetching);
+the LSK170 sheet was supplied by Dave. CERN data was not used for anything.
 
 | Maker | Parts | Data sheet |
 |---|---|---|
@@ -83,8 +88,12 @@ unreachable (see Fetching). CERN data was not used for anything.
 | InterFET | 2N4391, 2N4392, 2N4393 | `interfet/2n4391-2n4392-2n4393.pdf` (IF35060.R00, Dec 2018) |
 | InterFET | J175 | `interfet/j174-j175.pdf` (IF35088.R00, Jun 2019) |
 | InterFET | J176, J177 | `interfet/j176-j177.pdf` (IF35089 Rev A01, Nov 2023) |
+| Linear Systems | LSK170A, LSK170B, LSK170C, LSK170D | `linear-systems/lsk170.pdf` (Doc 201110, Rev A22, 19 Nov 2019; supplied by Dave, renamed from `LSK170SeriesDSRevA22.pdf`) |
+| onsemi (obsolete) | MPF102 | `onsemi/mpf102-d.pdf` (MPF102/D Rev. 3, Jan 2006) |
+| onsemi (obsolete) | BF245A, BF245B, BF245C | `onsemi/bf245a-d.pdf` (BF245A/D Rev. 0, Jun 2001) |
+| Central (obsolete) | 2N3820 | `central/2n3820.pdf` (Central sheet with PDN01101 Rev 001 appended; PDF dated Dec 2022) |
 
-`datasheets/interfet/` is a new directory.
+`datasheets/interfet/` and `datasheets/linear-systems/` are new directories.
 
 **Ordering codes.** Each part uses one MPN, the plain bulk code with straight leads
 (`TO-92_Inline`).
@@ -93,7 +102,14 @@ unreachable (see Fetching). CERN data was not used for anything.
   `...TR` (reel), `...COT`/`...CFT` (die), `J176TB`/`J177TB` (ammo), the `A` grades
   of J111-J113, and the `PN4391-93`/`PN4416` TO-92 versions of the cans.
 - **Central:** `<type> PBFREE`, the Pb-free bulk code; the sheets say to add
-  " PBFREE" to the type number.
+  " PBFREE" to the type number. 2N3820 uses the bare `2N3820`, the code listed in
+  Central's PDN01101.
+- **Linear Systems:** the sheet's standard part call-out, `LSK170x TO-92 3L RoHS`
+  (x = A..D). The SOT-23 and SOT-89 call-outs and the `SELxxxx` custom selections are
+  not used.
+- **onsemi (obsolete):** `MPF102G`, the Pb-free code that replaced plain `MPF102`.
+  Both are listed in the sheet's ordering table and both are Obsolete. `BF245A`,
+  `BF245B` and `BF245C` are the bare codes from the sheet.
 
 **Choices between makers.**
 
@@ -122,8 +138,11 @@ All footprints are stock: `Package_TO_SOT_THT:TO-92_Inline`, `TO-18-3` and `TO-7
 | Lead order (pin 1-2-3) | Parts | Symbol |
 |---|---|---|
 | D-G-S | 2N3819 (Central) | `Transistor_FET:2N3819` (extends `BF244A`, pins D-G-S) |
-| D-S-G | 2N5457-59 (Central) | `Device:Q_NJFET_DSG` |
+| D-G-S | LSK170A-D (Linear Systems) | `Device:Q_NJFET_DGS` |
+| D-G-S | 2N3820 (Central) | `Device:Q_PJFET_DGS` |
+| D-S-G | 2N5457-59 (Central); MPF102 (onsemi, case 29-11 style 5) | `Device:Q_NJFET_DSG` |
 | D-S-G | 2N5460-62 (Central) | `Device:Q_PJFET_DSG` |
+| G-S-D | BF245A/B/C (onsemi, case 29-11 style 23) | `Transistor_FET:BF245A`, `BF245B`, `BF245C` (pins G-S-D, matching the sheet) |
 | S-D-G | 2N5484-86, J201, J202, J310, J111-J113 (InterFET TO-92); 2N4391-93 (TO-18, lead 3 is gate and case) | `Device:Q_NJFET_SDG` |
 | S-G-D | J175, J176, J177 (InterFET) | `Device:Q_PJFET_SGD` |
 | S-D-G-case | 2N4416A (TO-72, lead 4 is the case) | `terra_symbols_jfet:Q_NJFET_SDG_Case` (new) |
@@ -172,7 +191,12 @@ for the part actually ordered.
 **Stock symbols:**
 
 - `Transistor_FET:2N3819` is D-G-S. That matches Central's sheet but not InterFET's.
-- `Transistor_FET:BF245A` is G-S-D. It isn't used, because no BF245 was added.
+- `Transistor_FET:BF245A` (and `BF245B`/`BF245C`, which extend it) is G-S-D. That
+  matches onsemi's BF245 style 23, so the BF245 rows use the part symbols.
+- `Transistor_FET:BF244A` is D-G-S, while the same onsemi sheet draws the BF244A as
+  style 22 (S-G-D). This affects only the stock `2N3819` symbol, which extends
+  `BF244A`; the 2N3819 row is checked against Central's own D-G-S sheet, which
+  matches it. No BF244 was added.
 - `Transistor_FET:2N3819` carries the `Package_TO_SOT_THT:TO-92` footprint property;
   the row's `kicad_footprint` (`TO-92_Inline`) governs.
 
@@ -198,12 +222,34 @@ for the part actually ordered.
   limits at 1kHz. The row follows Central's sheet.
 - **Central 2N5460-62:** the sheet prints magnitudes (VDS=15V, ID=1.0uA); the rows
   sign them for P-channel.
+- **LSK170:**
+  - Ratings: VGSS 40V and VGDS 40V, stored as `VDG 40V`; Pd 400mW; Tj 135C
+    (operating).
+  - One VGS(off) spec (-0.2 to -2V) and one gfs spec (14mS min, 22mS typ, full
+    conduction) cover all four IDSS grades.
+  - The description gives the 1kHz noise figure, en 0.9 typ / 1.9 max nV/rtHz at
+    ID=2mA. The 10Hz figure is 1.4 typ / 4.0 max and is not stored.
+  - The sheet draws the TO-92 in top view with leads numbered 1 D, 2 G, 3 S.
+- **MPF102:** onsemi rates Tj 125C. The sheet prints |yfs| as 2000-7500 "mmhos"; that
+  is micromhos, so 2-7.5mS.
+- **BF245A/B/C:**
+  - The sheet rates ID 100mA, the only drain-current rating in the table, so
+    `i_c_d_max` is filled for these rows.
+  - The sheet gives no junction temperature, only a "storage channel" range of -65 to
+    +150C, so the column reads `150C (channel/storage range)`.
+  - VGS(off) (-0.5 to -8V) and |yfs| (3-6.5mS) are common to all grades.
+- **2N3820:** Central's sheet prints magnitudes (VDS=10V, ID=10uA); the row signs them
+  for P-channel. VGS(off) has only a maximum (8V).
+- **RoHS:** `rohs` is NULL for BF245x and 2N3820, whose sheets don't state it, and
+  `Yes` for MPF102G (the Pb-free code), the LSK170 ("All standard parts are RoHS
+  compliant") and every current part.
 - **Not filled:** operating temperature and the other core fields the bjt generators
   also leave empty.
 
 ## Lifecycle (2026-12-02)
 
-All 23 rows are stored Active, from the makers' sites on 2026-12-02:
+27 rows are stored Active and 5 Obsolete, from the makers' sites on 2026-12-02 and,
+for the LSK170, the supplied sheet:
 
 - **Central:** its parametric search (JFETs, all records) lists every Central part used
   as a current through-hole product, and none of the sheets carries an appended PDN.
@@ -216,6 +262,19 @@ All 23 rows are stored Active, from the makers' sites on 2026-12-02:
   - **Sheet only:** J113, J201, J202, 2N5484 and J175-J177. These rest on the sheet
     alone. The J176/J177 sheet was revised in November 2023.
 
+- **Linear Systems:** LSK170A-D are stored Active. The source is the rev A22 sheet Dave
+  supplied, which lists them as standard parts and doesn't mark them obsolete.
+  linearsystems.com blocks scripted access, so the site was not checked.
+- **Obsolete (5 rows):**
+  - **MPF102G:** onsemi's MPF102 product page lists MPF102 and MPF102G as Obsolete.
+  - **BF245A, BF245B:** onsemi's product pages and its JFET category list both as
+    Obsolete.
+  - **BF245C:** onsemi no longer lists BF245C at all (no product page). The row comes
+    from the BF245A/D sheet, which covers all four BF245 grades.
+  - **2N3820:** Central PDN01101 (Rev 001, 8 Jun 2021, appended to the sheet)
+    classifies it as End of Life, discontinued 18 Jan 2019, with no suggested
+    replacement. It is stored as Obsolete, as asked.
+
 **A distributor check is still owed.** Digi-Key and Mouser were not tried (they refuse
 scripted fetches), so nobody has checked these rows against distributor status or
 recent PDNs. The InterFET sheet-only rows need it most.
@@ -224,17 +283,16 @@ recent PDNs. The InterFET sheet-only rows need it most.
 
 | Part | Why |
 |---|---|
-| MPF102 | onsemi MPF102 and MPF102G are Obsolete. Neither InterFET nor Central lists it |
-| BF245A/B/C | onsemi BF245A and BF245B are Obsolete, and BF245C is no longer listed. No other maker among the four has it. Stock `Transistor_FET:BF245x` symbols exist if a source turns up |
-| 2N3820 | No current maker found: not in onsemi's JFET list, not in Central's parametric search, and no InterFET sheet |
-| LSK170 (optional) | linearsystems.com serves a bot challenge ("Checking Your Request") to every scripted request, so no datasheet could be fetched |
 | 2N4416, PN4416 | the brief asked for one of the 4416 family; 2N4416A covers it (same die, BVGSS 35V vs 30V) |
 | onsemi J111/J112/J113 | Active, but InterFET's sheet was preferred (see Sources) |
 | Central J201 | Active, but InterFET's J201/J202 sheet covers the pair |
 | onsemi J175-D26Z, J176-D74Z | Last Shipments / Active-Not-Recommended; InterFET makes both |
 | onsemi Motorola-heritage codes | all Obsolete: 2N3819, 2N5457/58(G), 2N5460-62(G), 2N5486(G), J309/J310(G), J110, J111/J112 RL codes, MPF4392/4393 |
 
-No row is NRND or EOL.
+MPF102, BF245A/B/C and 2N3820 were first listed here as obsolete with no current
+maker. They were then added as Obsolete rows for existing designs (see Lifecycle).
+LSK170 was first left out because its sheet couldn't be fetched; it was added from the
+sheet Dave supplied.
 
 ## Fetching
 
@@ -243,21 +301,23 @@ No row is NRND or EOL.
 | onsemi | `product.do?id=<part>` and `/download/data-sheet/pdf/<x>.pdf` work with curl and a browser User-Agent. An unknown id returns the JFET category page, whose JSON-LD lists every JFET orderable part with its status |
 | Central | `www.centralsemi.com` and `my.centralsemi.com/paraSearch/parametricSearch_v1_1.php` work. The JFET table is a form POST (`task=bldPartTable2`, `PGroup=30`, `subGroup=10`, `rcdPerPage=9999`). PDFs come from `central.aeminc.com/datasheets/<NAME>.PDF` |
 | InterFET | Pages and `/wp-content/uploads/jfet-<parts>-interfet.pdf` work with curl. The sitemap (`/page-sitemap.xml`) and application pages give the sheet links, and other sheet names could be guessed from the pattern. The site is slow: one 200 kB PDF took about two minutes. The master and cross-reference tables load their rows through a server-side AJAX endpoint, which was not queried, so only their first 25 rows were seen |
-| Linear Systems | Blocked: every URL, including direct PDF paths, returns a "Checking Your Request" bot challenge |
+| Linear Systems | Blocked: every URL, including direct PDF paths, returns a "Checking Your Request" bot challenge. The LSK170 sheet was supplied by Dave |
 | Digi-Key, Mouser | Not tried (they block scripted fetches) |
 | Browser automation | Not used (on hold) |
 
 ## Results
 
-- **Rows:** 23 in the new `jfet` table.
+- **Rows:** 32 in the new `jfet` table: 27 Active and 5 Obsolete.
 
   | Group | Rows | Parts |
   |---|---|---|
   | N-channel general purpose / amplifier | 11 | 2N3819, 2N5457-59, 2N5484-86, J201, J202, J310, 2N4416A |
+  | N-channel low-noise audio | 4 | LSK170A, LSK170B, LSK170C, LSK170D |
   | N-channel switch | 6 | J111-J113, 2N4391-93 |
   | P-channel | 6 | 2N5460-62, J175-J177 |
+  | Obsolete, for existing designs | 5 | MPF102, BF245A, BF245B, BF245C (N); 2N3820 (P) |
 
-- **By maker:** InterFET 16, Central 7.
+- **By maker:** InterFET 16, Central 8, Linear Systems 4, onsemi 4.
 - **Checks at generation:**
   - every symbol passed the pinout and channel check;
   - every footprint resolves in the stock KiCad 10 library, with one pad per lead;
@@ -268,14 +328,15 @@ No row is NRND or EOL.
   - `make && make verify`;
   - `uv run pytest -q tests/` (226 passed).
 - **Spot checks against the sheets:** MPN, value, symbol, footprint and every tail
-  field match for 2N5459 PBFREE, J310, 2N4392, J177 and 2N4416A.
+  field match for 2N5459 PBFREE, J310, 2N4392, J177 and 2N4416A, and for the
+  follow-up rows LSK170B, MPF102G, BF245C and 2N3820.
 
 ## Follow-ups
 
 - **Distributor lifecycle check** at Digi-Key/Mouser from a browser, especially the
   InterFET sheet-only rows (J113, J201, J202, 2N5484, J175-J177).
-- **LSK170** (and LSK189/LSJ74) once linearsystems.com can be reached, or from a
-  distributor-hosted sheet.
+- **LSK170 lifecycle and other Linear Systems parts** (LSK189, LSJ74) once
+  linearsystems.com can be reached.
 - **SPICE:** InterFET publishes JFET models (`interfet.com/jfet-spice-models/`) and
   Central offers them on request. Parking them in `spice/<mfr>/` would replace the
   generic built-in model.

@@ -34,6 +34,8 @@ COLS = [
 MANUFACTURERS = {  # short (unique_id prefix) -> manufacturer name
     "InterFET": "InterFET",
     "Central": "Central Semiconductor",
+    "onsemi": "onsemi",
+    "LinearSystems": "Linear Systems",
 }
 
 # Package -> stock footprint. Bulk TO-92 from both makers has straight leads on the
@@ -75,6 +77,7 @@ class Part:
     rds_on: str | None = None   # switch types only
     id_max: str | None = None   # only if the sheet rates a drain current
     lifecycle: str = "Active"
+    rohs: str | None = "Yes"   # None where an obsolete part's sheet says nothing
     link: str | None = None
     note: str = ""      # extra description text
     keywords: str = ""  # extra comma-separated keywords
@@ -197,7 +200,7 @@ def rows(parts, created_by):
             "datasheet": "${TERRA_EDA_LIB}/datasheets/" + p.datasheet,
             "manufacturer_link": p.link, "kicad_symbol": p.symbol,
             "kicad_footprint": footprint, "lifecycle_status": p.lifecycle,
-            "rohs": "Yes", "allow_substitution": "No", "tracking": "No",
+            "rohs": p.rohs, "allow_substitution": "No", "tracking": "No",
             "created_by": created_by, "source": None, "dump_priority": 0, "tier": 2,
             "keywords": ",".join(kw), "pin_count": str(len(p.pinout)),
             "sim_device": p.polarity.upper() if sim else None,

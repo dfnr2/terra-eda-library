@@ -11,6 +11,13 @@ Sources (plans/jfet-through-hole-classics.md has the detail):
   - Central Semiconductor where its parametric search lists the part and InterFET
     doesn't make the whole family (2N5457-59, 2N5460-62), or where its pinout matches
     a stock part symbol (2N3819). Ordering code "<type> PBFREE" (bulk, straight leads).
+  - Linear Systems LSK170A-D (the 2SK170 replacement), from the rev A22 sheet Dave
+    supplied: linearsystems.com blocks scripted access. The sheet's standard part
+    call-out "LSK170x TO-92 3L RoHS" is the MPN.
+  - Obsolete parts kept because existing designs use them, each from its last
+    maker's sheet and stored lifecycle_status 'Obsolete': onsemi MPF102G and
+    BF245A/B/C (onsemi product pages: Obsolete; BF245C no longer listed), Central
+    2N3820 (end of life under Central PDN01101, discontinued 2019-01-18).
 
 Lead order is from each maker's own sheet; _jfet.rows() checks it against the named
 symbol. The makers disagree on several types (both pinouts are in the plan):
@@ -46,6 +53,28 @@ def ifet(*args, **kw):
 
 def central(*args, **kw):
     return Part("Central", *args, packing="bulk", **kw)
+
+
+def onsemi(*args, **kw):
+    return Part("onsemi", *args, packing="bulk", **kw)
+
+
+def lsk170(grade, idss):
+    # TO-92 top view: 1 drain, 2 gate, 3 source. One VGS(off), gfs and noise spec
+    # covers every IDSS grade.
+    return Part("LinearSystems", f"LSK170{grade} TO-92 3L RoHS", f"LSK170{grade}",
+                "njfet", "TO-92", "DGS", "Device:Q_NJFET_DGS", "VDG 40V",
+                "400mW (Ta=25C)", "135C", f"{idss} @ VDS=10V",
+                "-0.2 to -2V @ VDS=10V, ID=1nA",
+                "14mS min, 22mS typ @ VDS=10V, VGS=0V, f=1kHz",
+                "linear-systems/lsk170.pdf", "bulk",
+                keywords="audio,low-noise,2SK170,LSK170",
+                note=(f"IDSS grade {grade}; ultra-low noise en 0.9nV/rtHz typ, "
+                      "1.9nV/rtHz max @ VDS=10V, ID=2mA, f=1kHz; 2SK170 replacement"))
+
+
+def on_link(mpn):
+    return f"https://www.onsemi.com/PowerSolutions/product.do?id={mpn}"
 
 
 PARTS = [
@@ -102,6 +131,11 @@ PARTS = [
          "24-60mA @ VDS=10V", "-2 to -6.5V @ VDS=10V, ID=1nA",
          "8mS min @ VDS=10V, ID=10mA, f=1kHz", "interfet/j308-j309-j310.pdf",
          keywords="rf,vhf,uhf,oscillator,mixer", note="VHF/UHF amplifier, mixer, oscillator"),
+    # --- N-channel low-noise audio ---------------------------------------------
+    lsk170("A", "2.6-6.5mA"),
+    lsk170("B", "6-12mA"),
+    lsk170("C", "10-20mA"),
+    lsk170("D", "18-30mA"),
     # TO-72 can with a separate case (shield) lead: pin 4 needs the custom symbol.
     ifet("2N4416A", "2N4416A", "njfet", "TO-72", "SDGC",
          "terra_symbols_jfet:Q_NJFET_SDG_Case", "VDG 35V", "300mW (Ta=25C)", "125C",
@@ -109,6 +143,37 @@ PARTS = [
          "4.5-7.5mS @ VDS=15V, f=1kHz; 4mS min @ f=400MHz",
          "interfet/2n4416-2n4416a.pdf",
          keywords="rf,vhf,mixer,2N4416", note="VHF amplifier and mixer; pin 4 is the case"),
+
+    # --- Obsolete N-channel amplifiers, kept for existing designs ---------------
+    # MPF102: onsemi case 29-11 style 5 (1 drain, 2 source, 3 gate). MPF102G is the
+    # Pb-free code that replaced plain MPF102; both are Obsolete.
+    onsemi("MPF102G", "MPF102", "njfet", "TO-92", "DSG", "Device:Q_NJFET_DSG",
+           "VDS 25V", "350mW (Ta=25C)", "125C",
+           "2-20mA @ VDS=15V", "-8V max @ VDS=15V, ID=2nA",
+           "2-7.5mS (|yfs| @ VDS=15V, f=1kHz)", "onsemi/mpf102-d.pdf",
+           lifecycle="Obsolete", link=on_link("MPF102G"),
+           keywords="general-purpose,rf,vhf", note="VHF amplifier; obsolete"),
+    # BF245A/B/C: onsemi case 29-11 style 23 (1 gate, 2 source, 3 drain), which is
+    # the stock Transistor_FET:BF245A pin order. The sheet rates ID 100mA and gives
+    # only a -65 to +150C storage/channel range, no separate Tj.
+    onsemi("BF245A", "BF245A", "njfet", "TO-92", "GSD", "Transistor_FET:BF245A",
+           "VDS 30V", "350mW (Ta=25C)", "150C (channel/storage range)",
+           "2-6.5mA @ VDS=15V", "-0.5 to -8V @ VDS=15V, ID=10nA",
+           "3-6.5mS (|yfs| @ VDS=15V, f=1kHz)", "onsemi/bf245a-d.pdf",
+           id_max="100mA", lifecycle="Obsolete", rohs=None, link=on_link("BF245A"),
+           keywords="rf,vhf,uhf", note="VHF/UHF amplifier; IDSS group A; obsolete"),
+    onsemi("BF245B", "BF245B", "njfet", "TO-92", "GSD", "Transistor_FET:BF245B",
+           "VDS 30V", "350mW (Ta=25C)", "150C (channel/storage range)",
+           "6-15mA @ VDS=15V", "-0.5 to -8V @ VDS=15V, ID=10nA",
+           "3-6.5mS (|yfs| @ VDS=15V, f=1kHz)", "onsemi/bf245a-d.pdf",
+           id_max="100mA", lifecycle="Obsolete", rohs=None, link=on_link("BF245B"),
+           keywords="rf,vhf,uhf", note="VHF/UHF amplifier; IDSS group B; obsolete"),
+    onsemi("BF245C", "BF245C", "njfet", "TO-92", "GSD", "Transistor_FET:BF245C",
+           "VDS 30V", "350mW (Ta=25C)", "150C (channel/storage range)",
+           "12-25mA @ VDS=15V", "-0.5 to -8V @ VDS=15V, ID=10nA",
+           "3-6.5mS (|yfs| @ VDS=15V, f=1kHz)", "onsemi/bf245a-d.pdf",
+           id_max="100mA", lifecycle="Obsolete", rohs=None,
+           keywords="rf,vhf,uhf", note="VHF/UHF amplifier; IDSS group C; obsolete"),
 
     # --- N-channel switch --------------------------------------------------------
     # The sheet's maximum-ratings table gives VRGS 40V for J111-J113 and their A
@@ -167,6 +232,14 @@ PARTS = [
             "4-16mA @ VDS=-15V", "1.8 to 9V @ VDS=-15V, ID=-1uA",
             "2-6mS (|yfs| @ VDS=-15V, f=1kHz)", "central/2n5460-2n5462.pdf",
             keywords="general-purpose,audio"),
+    # 2N3820: Central's sheet (lead code 1 drain, 2 gate, 3 source) with PDN01101
+    # appended. The sheet prints magnitudes; signed here for P-channel.
+    central("2N3820", "2N3820", "pjfet", "TO-92", "DGS", "Device:Q_PJFET_DGS",
+            "VDS 20V", "360mW (Ta=25C)", "150C",
+            "0.3-15mA @ VDS=-10V", "8V max @ VDS=-10V, ID=-10uA",
+            "0.8-5mS (|yfs| @ VDS=-10V, f=1kHz)", "central/2n3820.pdf",
+            lifecycle="Obsolete", rohs=None,
+            keywords="general-purpose,audio", note="low-level amplifier; obsolete"),
     ifet("J175", "J175", "pjfet", "TO-92", "SGD", "Device:Q_PJFET_SGD",
          "VDG 30V", "360mW (Ta=25C)", "125C",
          "7-70mA @ VDS=-15V", "3 to 6V @ VDS=-15V, ID=-10nA", None,
