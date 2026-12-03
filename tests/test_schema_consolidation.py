@@ -60,7 +60,7 @@ import pytest
 
 PAIRS = {  # type -> list of all tables that must share columns
     "diodes": ["diodes", "diodes_th"],
-    "transistors": ["bjt", "mosfet"],
+    "transistors": ["bjt", "mosfet", "jfet"],
     "op_amps": ["ic_opamp"],
     "logic": ["ic_logic"],
     "analog": ["ic_analog"],

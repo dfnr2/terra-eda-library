@@ -49,5 +49,7 @@ CREATE TABLE mosfet (
     rds_on TEXT,              -- FET on-resistance (null for BJT),
     vgs_th TEXT,              -- FET threshold (null for BJT),
     transition_freq TEXT,     -- ft,
-    temp_junction_max TEXT    -- Tj max
+    temp_junction_max TEXT,   -- Tj max,
+    idss TEXT,                -- JFET IDSS range with condition, e.g. 2-20mA @ VDS=15V (null for BJT/MOSFET),
+    vgs_off TEXT              -- JFET VGS(off) range with condition, e.g. -0.5 to -6V @ VDS=15V, ID=10nA (null for BJT/MOSFET)
 );

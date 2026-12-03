@@ -20,6 +20,7 @@
   (lib (name "terra_symbols_ic_opamp")(type "KiCad")(uri "${TERRA_EDA_LIB}/kicad_symbols/terra_symbols_ic_opamp.kicad_sym")(options "")(descr ""))
   (lib (name "terra_symbols_ic_peripherals")(type "KiCad")(uri "${TERRA_EDA_LIB}/kicad_symbols/terra_symbols_ic_peripherals.kicad_sym")(options "")(descr ""))
   (lib (name "terra_symbols_inductors")(type "KiCad")(uri "${TERRA_EDA_LIB}/kicad_symbols/terra_symbols_inductors.kicad_sym")(options "")(descr ""))
+  (lib (name "terra_symbols_jfet")(type "KiCad")(uri "${TERRA_EDA_LIB}/kicad_symbols/terra_symbols_jfet.kicad_sym")(options "")(descr ""))
   (lib (name "terra_symbols_led_drivers")(type "KiCad")(uri "${TERRA_EDA_LIB}/kicad_symbols/terra_symbols_led_drivers.kicad_sym")(options "")(descr ""))
   (lib (name "terra_symbols_misc")(type "KiCad")(uri "${TERRA_EDA_LIB}/kicad_symbols/terra_symbols_misc.kicad_sym")(options "")(descr ""))
   (lib (name "terra_symbols_mosfet")(type "KiCad")(uri "${TERRA_EDA_LIB}/kicad_symbols/terra_symbols_mosfet.kicad_sym")(options "")(descr ""))
