@@ -1,7 +1,7 @@
 # jfet: classic through-hole JFETs
 
 **Date:** 2026-12-02
-**Status:** Done. 32 rows; see Results.
+**Status:** Done. 35 rows; see Results.
 **Scope:** a new `jfet` table holding the through-hole JFETs that show up on most
 schematics: the 2N3819 / 2N5457-59 / 2N5484-86 / J201 / J202 / J310 / 2N4416A
 amplifier parts, the J111-J113 and 2N4391-93 switches, and the 2N5460-62 and
@@ -193,10 +193,13 @@ for the part actually ordered.
 - `Transistor_FET:2N3819` is D-G-S. That matches Central's sheet but not InterFET's.
 - `Transistor_FET:BF245A` (and `BF245B`/`BF245C`, which extend it) is G-S-D. That
   matches onsemi's BF245 style 23, so the BF245 rows use the part symbols.
-- `Transistor_FET:BF244A` is D-G-S, while the same onsemi sheet draws the BF244A as
-  style 22 (S-G-D). This affects only the stock `2N3819` symbol, which extends
-  `BF244A`; the 2N3819 row is checked against Central's own D-G-S sheet, which
-  matches it. No BF244 was added.
+- `Transistor_FET:BF244A` (and `BF244B`/`BF244C`) is D-G-S, which matches the
+  Fairchild BF244A/B/C sheet it links: that sheet's TO-92 art is drawn from the
+  rounded back, so its labels "S G D" read pin 3 to pin 1 (the same Fairchild art
+  labels the 2N3904 "C B E"). The BF244 rows follow that sheet on the stock symbols.
+  onsemi's BF245A/D (Motorola heritage) instead gives BF244A/B as case 29-11 style
+  22, 1=S 2=G 3=D, so the BF244 pinout differs between makers. `Transistor_FET:2N3819`
+  extends `BF244A`, which matches Central's D-G-S 2N3819.
 - `Transistor_FET:2N3819` carries the `Package_TO_SOT_THT:TO-92` footprint property;
   the row's `kicad_footprint` (`TO-92_Inline`) governs.
 
@@ -248,7 +251,7 @@ for the part actually ordered.
 
 ## Lifecycle (2026-12-02)
 
-27 rows are stored Active and 5 Obsolete, from the makers' sites on 2026-12-02 and,
+27 rows are stored Active and 8 Obsolete (BF244A/B/C added 2026-12-06), from the makers' sites on 2026-12-02 and,
 for the LSK170, the supplied sheet:
 
 - **Central:** its parametric search (JFETs, all records) lists every Central part used
@@ -307,7 +310,7 @@ sheet Dave supplied.
 
 ## Results
 
-- **Rows:** 32 in the new `jfet` table: 27 Active and 5 Obsolete.
+- **Rows:** 35 in the new `jfet` table: 27 Active and 8 Obsolete (BF244A/B/C added 2026-12-06).
 
   | Group | Rows | Parts |
   |---|---|---|

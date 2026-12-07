@@ -174,6 +174,34 @@ PARTS = [
            "3-6.5mS (|yfs| @ VDS=15V, f=1kHz)", "onsemi/bf245a-d.pdf",
            id_max="100mA", lifecycle="Obsolete", rohs=None,
            keywords="rf,vhf,uhf", note="VHF/UHF amplifier; IDSS group C; obsolete"),
+    # BF244A/B/C: Fairchild sheet (1997; Fairchild is now onsemi, whose site lists
+    # BF244A and BF244C as obsolete parts and no longer lists BF244B). The sheet's
+    # TO-92 art is drawn from the rounded back, so its lead labels "S G D" read
+    # pin 3..1: pin 1 = D, 2 = G, 3 = S (the same art labels the 2N3904 "C B E").
+    # That is the stock Transistor_FET:BF244A pin order. Note onsemi's own BF245A/D
+    # sheet (Motorola heritage) gives BF244A/B as case 29-11 style 22, 1=S 2=G 3=D:
+    # the BF244 pinout differs between makers.
+    onsemi("BF244A", "BF244A", "njfet", "TO-92", "DGS", "Transistor_FET:BF244A",
+           "VDG 30V", "350mW (Ta=25C)", "150C",
+           "2-6.5mA @ VDS=15V", "-0.5 to -8V @ VDS=15V, ID=10nA",
+           "3-6.5mS (|yfs| @ VDS=15V, f=1kHz)", "fairchild/bf244a-bf244b-bf244c.pdf",
+           id_max="50mA", lifecycle="Obsolete", rohs=None, link=on_link("BF244A"),
+           keywords="rf,vhf,uhf,mixer",
+           note="RF amplifier and mixer to 450MHz; IDSS group A; Fairchild sheet; obsolete"),
+    onsemi("BF244B", "BF244B", "njfet", "TO-92", "DGS", "Transistor_FET:BF244B",
+           "VDG 30V", "350mW (Ta=25C)", "150C",
+           "6-15mA @ VDS=15V", "-0.5 to -8V @ VDS=15V, ID=10nA",
+           "3-6.5mS (|yfs| @ VDS=15V, f=1kHz)", "fairchild/bf244a-bf244b-bf244c.pdf",
+           id_max="50mA", lifecycle="Obsolete", rohs=None,
+           keywords="rf,vhf,uhf,mixer",
+           note="RF amplifier and mixer to 450MHz; IDSS group B; Fairchild sheet; obsolete"),
+    onsemi("BF244C", "BF244C", "njfet", "TO-92", "DGS", "Transistor_FET:BF244C",
+           "VDG 30V", "350mW (Ta=25C)", "150C",
+           "12-25mA @ VDS=15V", "-0.5 to -8V @ VDS=15V, ID=10nA",
+           "3-6.5mS (|yfs| @ VDS=15V, f=1kHz)", "fairchild/bf244a-bf244b-bf244c.pdf",
+           id_max="50mA", lifecycle="Obsolete", rohs=None, link=on_link("BF244C"),
+           keywords="rf,vhf,uhf,mixer",
+           note="RF amplifier and mixer to 450MHz; IDSS group C; Fairchild sheet; obsolete"),
 
     # --- N-channel switch --------------------------------------------------------
     # The sheet's maximum-ratings table gives VRGS 40V for J111-J113 and their A
